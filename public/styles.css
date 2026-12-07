@@ -43,13 +43,87 @@ html, body {
 /* Hero */
 .hero {
     min-height: 100vh;
-    display: flex; justify-content: center; align-items: center;
-    text-align: center; padding: 0 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0 2rem;
 }
-.hero .hero-content { z-index: 1; }
+
+.hero .hero-content {
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centreert de glazen container horizontaal */
+}
+
+/* Apple Liquid Glass Logo Container */
+.dw-logo-liquid {
+    width: 175px;
+    height: 175px;
+    border-radius: 42px; /* Apple Squircle-vorm */
+    margin: 0 auto 2rem auto; /* Extra garantie voor centreren + ruimte onderaan */
+
+    /* Centreert de SVG exact in het midden van het glas */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+
+    /* Het Liquid Glass materiaal (laat je rood/blauwe achtergrond doorschijnen) */
+    background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.32) 0%,
+            rgba(255, 255, 255, 0.08) 50%,
+            rgba(255, 255, 255, 0.18) 100%
+    );
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+
+    /* Lichtbreking aan de randen (specular highlights) & diepte */
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow:
+            0 20px 40px rgba(0, 0, 0, 0.3),
+            inset 0 2px 3px rgba(255, 255, 255, 0.7),   /* Lichtinval bovenrand */
+            inset 0 -3px 6px rgba(0, 0, 0, 0.25),       /* Schaduw onderrand */
+            inset 2px 0 4px rgba(255, 255, 255, 0.3);   /* Zij-reflectie */
+
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+/* Subtiele glans-laag over het glas */
+.dw-logo-liquid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+            circle at 25% 20%,
+            rgba(255, 255, 255, 0.5) 0%,
+            transparent 60%
+    );
+    pointer-events: none;
+}
+
+/* Subtiel zweef-effect bij hover */
+.dw-logo-liquid:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow:
+            0 25px 50px rgba(0, 0, 0, 0.35),
+            inset 0 2px 4px rgba(255, 255, 255, 0.85),
+            inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+}
+
+.dw-logo-liquid svg {
+    display: block;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2)); /* Laat het blauwe logo licht boven het glas zweven */
+}
+
 .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
 .hero .lead { font-size: 1.25rem; margin-bottom: 2rem; color: var(--muted); }
-
 /* Grid for cards */
 .grid {
     display: flex;
@@ -167,20 +241,39 @@ html, body {
 .card .chip.priva { background: #031424; }
 .card .chip.kotlin { background: #8c3ce7; }
 
+/* About sectie (behoudt .container en .section intact) */
 .about {
-    background: rgba(0, 0, 0, 0.25); /* semi-transparent black */
-    padding: 2rem;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 2.25rem 2.5rem;
     border-radius: var(--radius);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
-    backdrop-filter: blur(10px); /* frosted effect */
-    transition: transform var(--transition), box-shadow var(--transition);
-    margin-bottom: 3rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    max-width: 860px; /* Houdt tekstregels prettig leesbaar binnen .container */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.about h2 {
+    margin-bottom: 1.25rem;
 }
 
 .about p {
     color: var(--muted);
-    font-size: 1.1rem;
-    line-height: 1.8;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    max-width: 72ch;
+}
+
+.about p + p {
+    margin-top: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .about {
+        padding: 1.5rem;
+    }
 }
 
 /* Footer */

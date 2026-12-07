@@ -1,18 +1,13 @@
 <!doctype html>
 <html lang="en">
 
-<style>
-    .sadkitty {
-        border-radius: 8px;
-    }
-</style>
-
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>DataWeaver — Tycho</title>
     <meta name="description" content="Developer portfolio showcasing projects, skills and contact info." />
     <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="product-page.css">
     <style>
         .mobile-warning {
             display: none;
@@ -40,7 +35,33 @@
         .mobile-warning button:hover {
             background: #555;
         }
+        .about-list {
+            padding-left: 2.5rem;
+            margin-left: 0;
+            list-style-position: outside;
+        }
+
+        .about-list li + li {
+            margin-top: 0.4rem;
+        }
+        .dw-logo-liquid {
+            width: 220px;
+            height: 220px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(255,255,255,0.25), rgba(255,255,255,0.04));
+            backdrop-filter: blur(45px) saturate(180%);
+            -webkit-backdrop-filter: blur(45px) saturate(180%);
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            box-shadow:
+                    0 20px 40px rgba(0, 0, 0, 0.25),
+                    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.85),
+                    inset 0 -2px 4px rgba(255, 255, 255, 0.3);
+        }
     </style>
+    <link rel="stylesheet" href="product-page.css">
 </head>
 <body>
 <!-- Navbar -->
@@ -63,9 +84,115 @@
 <!-- Hero Section -->
 <section class="hero">
     <div class="container hero-content">
-        <p class="lead animate">You're currently looking at a page that is not available at this time.</p>
-        <img class="sadkitty animate" src="../media/standing-kitty.gif" alt="Placeholder GIF">
-        <p class="animate">Feel free to return to the <a href="../index.html">homepage</a> or explore other sections of my portfolio.</p>
+        <div class="dw-logo-liquid">
+            <svg width="130" height="130" viewBox="0 0 200 200" fill="none">
+                <path d="M22 166 L76 112 L97 132 L68 161 C65 164 61 166 56 166 Z" fill="#072B6B"/>
+                <path d="M101 82 L137 40 C140 37 144 35 149 35 L178 35 L138 77 Z" fill="#08327A"/>
+                <path d="M102 84 L138 77 L119 98 Z" fill="#0B7BFF"/>
+                <path d="M126 111 L178 166 L138 166 C133 166 129 164 126 160 L105 133 Z" fill="#0956D6"/>
+                <path d="M22 35 L61 35 C66 35 70 37 73 40 L119 98 L97 132 L22 35 Z" fill="#0B6EF3"/>
+            </svg>
+        </div>
+        <h1 class="animate">DataWeaver</h1>
+        <p class="lead animate">Weave the network. Catch the conflicts. Ship the spec.</p>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="container section about animate">
+    <div class="about-intro">
+        <h2>About DataWeaver</h2>
+        <p>Designing IP networks and fieldbuses shouldn't mean juggling static diagrams, spreadsheets, and scattered datasheets—only to find address conflicts or misconfigured gateways during commissioning.</p>
+        <p><strong>DataWeaver Builder</strong> brings your entire workflow into one browser-based workspace. Inspired by tools like Packet Tracer and built for real-world building and industrial automation, it turns visual diagrams into testable, handover-ready engineering models.</p>
+    </div>
+
+    <div class="about-capabilities animate">
+        <h3>What You Can Do</h3>
+        <div class="capability-grid">
+            <div class="capability-item capability-item--draw">
+                <div class="capability-body">
+                    <strong>
+                        <span class="glyph" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+                        </span>
+                        Draw
+                    </strong>
+                    <p>Map routers, switches, gateways, controllers, meters, and sensors on a grid across IP, Modbus, BACnet, and M-bus.</p>
+                </div>
+            </div>
+
+            <div class="capability-item capability-item--configure">
+                <div class="capability-body">
+                    <strong>
+                        <span class="glyph" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>
+                        </span>
+                        Configure
+                    </strong>
+                    <p>Set IP addresses, subnets, VLANs, DHCP, bus addresses, and controller I/O channels in one place.</p>
+                </div>
+            </div>
+
+            <div class="capability-item capability-item--test">
+                <div class="capability-body">
+                    <strong>
+                        <span class="glyph" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="19" cy="19" r="2.5"/></svg>
+                        </span>
+                        Test
+                    </strong>
+                    <p>Run live simulations with ping, bus reads, and automated checks to catch duplicate addresses and stray nodes before deployment.</p>
+                </div>
+            </div>
+
+            <div class="capability-item capability-item--deliver">
+                <div class="capability-body">
+                    <strong>
+                        <span class="glyph" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 12v6"/><polyline points="9.5 15.5 12 18 14.5 15.5"/></svg>
+                        </span>
+                        Deliver
+                    </strong>
+                    <p>Export a complete A3 PDF with schematics, tables, revision history, and bundled attachments (PDF, Word, Excel, and images).</p>
+                </div>
+            </div>
+
+            <div class="capability-item capability-item--collab">
+                <div class="capability-body">
+                    <strong>
+                        <span class="glyph" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="6.5" r="2.5"/><circle cx="17" cy="17.5" r="2.5"/><line x1="9.3" y1="10.8" x2="14.7" y2="7.7"/><line x1="9.3" y1="13.2" x2="14.7" y2="16.3"/></svg>
+                        </span>
+                        Collaborate
+                    </strong>
+                    <p>Track project versions via shared folders or <code>.json</code> files to keep teams aligned across revisions.</p>
+                </div>
+            </div>
+
+            <div class="capability-item capability-item--learn">
+                <div class="capability-body">
+                    <strong>
+                        <span class="glyph" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M2 4.5h6.5a3.5 3.5 0 0 1 3.5 3.5V20a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4.5h-6.5A3.5 3.5 0 0 0 12 8v12a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>
+                        </span>
+                        Learn
+                    </strong>
+                    <p>Build your skills through interactive lessons and hands-on troubleshooting labs.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="about-highlight">
+        <div>
+            <h3>
+                <span class="glyph" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </span>
+                Fast, Lightweight, and Offline-Ready
+            </h3>
+            <p>With no server and no build step, DataWeaver runs directly in your browser and installs as an offline-capable app without admin rights—helping you design with clarity and commission with confidence.</p>
+        </div>
     </div>
 </section>
 <!-- Footer -->
