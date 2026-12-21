@@ -1,101 +1,251 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
-<style>
-    .sadkitty {
-        border-radius: 8px;
-    }
-</style>
-
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DataWeaver — Tycho</title>
-    <meta name="description" content="Developer portfolio showcasing projects, skills and contact info." />
-    <link rel="stylesheet" href="../styles.css">
-    <style>
-        .mobile-warning {
-            display: none;
-            background-color: #FFD700;
-            color: #000;
-            text-align: center;
-            padding: 10px;
-            font-size: 14px;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-        .mobile-warning button {
-            margin-left: 10px;
-            padding: 3px 8px;
-            background: #333;
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 12px;
-        }
-        .mobile-warning button:hover {
-            background: #555;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TrainCartsLogic — Tycho</title>
+<meta name="claude:search" content="Project page for TrainCartsLogic, a Paper plugin that adds boolean logic circuits, physical in-world buttons and attraction control panels on top of TrainCarts and TC-Coasters power channels. Dark glass-panel layout with a live circuit demo, feature cards, button anatomy, command list and tech stack. Similar to redstone logic for roller coasters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1018;--ink:#f1f4f2;--muted:rgba(255,255,255,.72);
+  --accent:#80c71f;--accent-2:#80c71f;--red:#c43030;--radius:14px;--transition:.2s ease;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(900px 500px at 12% -5%,rgba(128,199,31,.16),transparent 60%),
+    radial-gradient(800px 500px at 95% 8%,rgba(196,48,48,.16),transparent 60%),
+    var(--bg);background-attachment:fixed;background-color:var(--bg)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0}
+header.top{border-bottom:1px solid rgba(255,255,255,.12)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:700}
+.avatar{width:32px;height:32px;border-radius:50%;background:#fff;color:#0b1018;display:grid;place-items:center;font:800 15px "Bricolage Grotesque",sans-serif}
+nav a{margin-left:22px;text-decoration:none;color:var(--muted)}
+nav a:hover{color:#fff}
+.warn{display:none;background:rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}
+.warn .wrap{display:flex;justify-content:space-between;gap:16px;padding-top:10px;padding-bottom:10px}
+.warn button{font:inherit;background:none;border:0;text-decoration:underline;color:inherit;cursor:pointer}
+@media (max-width:768px){.warn:not([hidden]){display:block}}
+.hero{padding:64px 0 36px}
+h1{font-size:clamp(44px,9vw,84px);font-weight:800;letter-spacing:-.025em;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.tag{font-size:21px;color:var(--muted);margin:16px 0 0;max-width:36ch}
+
+/* demo */
+.demo{margin-top:40px;padding:1.5rem;background:rgba(8,12,22,.55);border:1px solid rgba(255,255,255,.16);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.demo h3{font-size:1.1rem;margin-bottom:1rem}
+.demo-row{display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+.btn{all:unset;cursor:pointer;display:grid;gap:8px;justify-items:center;font-size:14px;color:var(--muted)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.foot{width:84px;height:84px;background:#2a2a30;border-radius:3px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #3a3a42}
+.cap{width:56px;height:56px;border-radius:2px;background:#8e2121;transition:background var(--transition),transform .1s}
+.btn[aria-pressed="true"] .cap,.cap.on{background:#80c71f}
+.btn:active .cap{transform:scale(.94)}
+.btn b,.out b{color:#fff;font-weight:600}
+.gate{flex:1;min-width:220px}
+.gate label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+select{font:inherit;width:100%;padding:8px 10px;background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:6px}
+.out{display:grid;gap:8px;justify-items:center;font-size:14px;color:var(--muted)}
+#trace{margin:18px 0 0;padding:12px 14px;background:rgba(0,0,0,.4);border-radius:6px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;min-height:3.4em;overflow-x:auto}
+.demo-note{font-size:14px;color:var(--muted);margin:12px 0 0;max-width:none}
+
+/* ===== product-page styling ===== */
+.about{padding:2.5rem;margin:0 auto 2rem;background:rgba(0,0,0,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius)}
+.about-intro{max-width:78ch;margin-bottom:2.25rem;padding-bottom:2rem;border-bottom:1px solid rgba(255,255,255,.12)}
+.about-intro h2{margin-bottom:1rem;font-size:2rem;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.about-intro p{margin:.9rem 0 0;max-width:none;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.about-capabilities h3{font-size:1.35rem;margin-bottom:1.25rem;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.capability-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:2rem}
+.capability-item{position:relative;overflow:hidden;background:rgba(8,12,22,.45);border:1px solid rgba(255,255,255,.16);border-radius:calc(var(--radius) - 2px);padding:1.25rem 1.35rem;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform var(--transition),border-color var(--transition),box-shadow var(--transition)}
+.capability-item:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.32);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.capability-item::before{content:"";position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.42;filter:saturate(1.05) contrast(1.05);pointer-events:none;z-index:1;transition:opacity var(--transition),transform var(--transition)}
+.capability-item:hover::before{opacity:.52;transform:scale(1.03)}
+.capability-item::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(6,10,18,.88) 0%,rgba(6,10,18,.72) 55%,rgba(6,10,18,.48) 100%);pointer-events:none;z-index:2}
+/* Vervang deze gradients door url("../media/about/xxx.png") voor echte foto's */
+.capability-item--draw::before{background-image:linear-gradient(135deg,#80c71f 0%,#1d3a0a 60%,#0b1018 100%)}
+.capability-item--configure::before{background-image:repeating-linear-gradient(90deg,#2a2a30 0 28px,#3a3a42 28px 32px),linear-gradient(#0b1018,#0b1018)}
+.capability-item--test::before{background-image:radial-gradient(circle at 80% 30%,#8e2121 0 22%,transparent 23%),radial-gradient(circle at 60% 70%,#80c71f 0 14%,transparent 15%),linear-gradient(135deg,#222a33,#0b1018)}
+.capability-item--deliver::before{background-image:linear-gradient(100deg,#8e2121 0 50%,#80c71f 50% 100%)}
+.capability-item--collab::before{background-image:linear-gradient(#0b1018 0 0),repeating-linear-gradient(0deg,transparent 0 22px,rgba(255,255,255,.35) 22px 24px),repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.35) 46px 48px);background-blend-mode:normal}
+.capability-item--learn::before{background-image:none}
+.capability-body{position:relative;z-index:3}
+.capability-body strong{display:inline-flex;align-items:center;gap:.45rem;color:#fff;font-size:1.08rem;font-weight:700;letter-spacing:.01em;margin-bottom:.4rem;text-shadow:0 2px 10px rgba(0,0,0,.75)}
+.capability-body p,.capability-body code{color:rgba(255,255,255,.86);font-size:.95rem;line-height:1.6;margin:0;max-width:none;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.capability-body code{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.12);padding:.1rem .4rem;border-radius:4px;color:#fff;text-shadow:none}
+.capability-item--wide{grid-column:1 / -1}
+.about-highlight{background:rgba(8,12,22,.55);border-left:3px solid var(--accent-2);border-radius:calc(var(--radius) - 2px);padding:1.25rem 1.5rem;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.about-highlight h3{display:inline-flex;align-items:center;gap:.5rem;font-size:1.15rem;margin-bottom:.35rem;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+.about-highlight p{color:rgba(255,255,255,.86);margin:0;line-height:1.7;max-width:none;text-shadow:0 1px 6px rgba(0,0,0,.65)}
+.glyph{display:inline-flex;align-items:center;justify-content:center;color:inherit;vertical-align:middle}
+.glyph svg{width:1.25em;height:1.25em;display:inline-block;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* extra sections */
+.about p{max-width:68ch;margin:0 0 14px}
+.sub{margin:2rem 0 .9rem;font-size:1.35rem}
+.anat{display:flex;flex-wrap:wrap;gap:32px;align-items:center}
+.stack{position:relative;width:190px;height:190px;flex:none}
+.stack i{position:absolute;display:block}
+.s-hit{inset:0;border:2px dashed rgba(255,255,255,.5);border-radius:4px}
+.s-foot{inset:26px;background:#2a2a30;border-radius:3px}
+.s-cap{inset:54px;background:#80c71f;border-radius:2px}
+.s-txt{left:60px;right:60px;top:88px;height:14px;background:repeating-linear-gradient(90deg,#0b1018 0 6px,transparent 6px 9px);opacity:.6}
+.anat ol{flex:1;min-width:240px;margin:0;padding-left:20px}
+.anat li{margin-bottom:8px}
+.pill{display:inline-block;padding:2px 10px;border:1px solid rgba(255,255,255,.22);border-radius:99px;font-size:14px;margin:0 6px 6px 0;background:rgba(255,255,255,.06)}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:rgba(255,255,255,.14);padding:1px 5px;border-radius:4px}
+.scroll{overflow-x:auto}
+pre{margin:0;padding:16px 18px;background:rgba(0,0,0,.4);border-radius:8px;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;min-width:max-content}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin-bottom:8px;max-width:68ch}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:28px 0 40px;color:var(--muted);font-size:14px}
+@media (max-width:768px){.about{padding:1.5rem}.capability-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-<!-- Navbar -->
-<header class="site-header">
-    <div class="container">
-        <a class="logo" href="../index.html">
-            <img src="https://avatars.githubusercontent.com/u/25345689?v=4" alt="Avatar">
-            Tyfcho
-        </a>
-        <nav class="nav">
-            <a href="../index.html#projects">Projects</a>
-            <a href="../index.html#about">About</a>
-        </nav>
-    </div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://tyfcho.github.io/index.html" target="_blank" rel="noopener"><span class="avatar" aria-hidden="true">T</span>Tyfcho</a>
+    <nav><a href="https://tyfcho.github.io/index.html#projects" target="_blank" rel="noopener">Projects</a><a href="https://tyfcho.github.io/index.html#about" target="_blank" rel="noopener">About</a></nav>
+  </div>
 </header>
-<div class="mobile-warning" id="mobile-warning">
-    Warning: Your experience may be affected while on a mobile device. For the best experience, use a desktop.
-    <button onclick="document.getElementById('mobile-warning').style.display='none';">Dismiss</button>
-</div>
-<!-- Hero Section -->
-<section class="hero">
-    <div class="container hero-content">
-        <p class="lead animate">You're currently looking at a page that is not available at this time.</p>
-        <img class="sadkitty animate" src="../media/standing-kitty.gif" alt="Placeholder GIF">
-        <p class="animate">Feel free to return to the <a href="../index.html">homepage</a> or explore other sections of my portfolio.</p>
-    </div>
-</section>
-<!-- Footer -->
-<footer class="site-footer">
-    <div class="container">
-        <small>&copy; <span id="year"></span> Tyfcho — Deployed on GitHub Pages.</small>
-    </div>
-</footer>
-<!-- Scripts -->
-<script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-    // Animate elements on scroll
-    document.addEventListener('DOMContentLoaded', () => {
-        const elements = document.querySelectorAll('.animate');
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if(entry.isIntersecting){
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.2 });
-        elements.forEach(el => observer.observe(el));
+<div class="warn" id="warn"><div class="wrap"><span>Your experience may be affected while on a mobile device. For the best experience, use a desktop.</span><button type="button" id="dismiss">Dismiss</button></div></div>
 
-        // Mobile detection
-        const isMobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|Windows Phone/i.test(navigator.userAgent);
-        if (isMobile) {
-            document.getElementById('mobile-warning').style.display = 'block';
-        }
-    });
+<main class="wrap">
+  <div class="hero">
+    <h1>TrainCartsLogic</h1>
+    <p class="tag">Wire the rails. Chain the logic. Let the coaster think.</p>
+    <div class="demo">
+      <h3>Try a circuit</h3>
+      <div class="demo-row">
+        <button class="btn" id="b1" aria-pressed="false" type="button"><span class="foot"><span class="cap"></span></span><span><b>i1</b> station_ready</span></button>
+        <button class="btn" id="b2" aria-pressed="false" type="button"><span class="foot"><span class="cap"></span></span><span><b>i2</b> brake_closed</span></button>
+        <div class="gate">
+          <label for="f">Formula</label>
+          <select id="f"><option>i1 AND i2</option><option>i1 OR i2</option><option>i1 AND NOT i2</option><option>NOT ( i1 OR i2 )</option></select>
+        </div>
+        <div class="out"><span class="foot"><span class="cap" id="outcap"></span></span><span><b id="outv">OFF</b> launch_go</span></div>
+      </div>
+      <pre id="trace" aria-live="polite"></pre>
+      <p class="demo-note">Click the buttons. This is the same evaluation the plugin runs, including the trace from <code>/tcl circuit &lt;path&gt; debug</code>.</p>
+    </div>
+  </div>
+
+  <section class="about" id="about">
+    <div class="about-intro">
+      <h2>About TrainCartsLogic</h2>
+      <p>A launch should only start when the station is clear <em>and</em> the brakes are closed, and everybody should be able to see why it didn’t. One switch per action doesn’t get you there.</p>
+      <p><strong>TrainCartsLogic</strong> is a Paper plugin for TrainCarts and TC-Coasters. It adds boolean logic circuits that read and write TC-Coasters power channels, plus physical buttons and control panels made from display entities, so builders and operators work with the same channels in the world and in chat.</p>
+    </div>
+
+    <div class="about-capabilities">
+      <h3>What it does</h3>
+      <div class="capability-grid">
+        <div class="capability-item capability-item--draw"><div class="capability-body">
+          <strong><span class="glyph"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 6H12a3 3 0 0 1 3 3v1M8.5 18H12a3 3 0 0 0 3-3v-1"/></svg></span>Circuits</strong>
+          <p>Combine power channels with AND, OR, NOT and brackets. Inputs are named <code>i1</code>, <code>i2</code> and so on, and one output channel is driven by the result.</p></div></div>
+        <div class="capability-item capability-item--configure"><div class="capability-body">
+          <strong><span class="glyph"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>Shared channels</strong>
+          <p>Circuits, buttons and commands all use the same TC-Coasters power channels. There is no second copy of the state to fall out of sync.</p></div></div>
+        <div class="capability-item capability-item--test"><div class="capability-body">
+          <strong><span class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="16" cy="12" r="2"/></svg></span>Buttons</strong>
+          <p>Place buttons in the world. Each has a stable ID, a channel, a name, a shape, an orientation and an optional group. Click to toggle.</p></div></div>
+        <div class="capability-item capability-item--deliver"><div class="capability-body">
+          <strong><span class="glyph"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Live state</strong>
+          <p>Button colors follow the real channel. When a circuit or command changes it, the button turns lime or red on its own.</p></div></div>
+        <div class="capability-item capability-item--collab capability-item--wide"><div class="capability-body">
+          <strong><span class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Attraction panels</strong>
+          <p>Enable the panel of an attraction and TrainCartsLogic builds a board with a title, a backing plate and a grid of slots, one per button in the group. Each slot shows an active or inactive color, a label and the live state. Clicking a slot toggles the same channel as its standalone button.</p></div></div>
+        <div class="capability-item capability-item--learn capability-item--wide"><div class="capability-body">
+          <strong><span class="glyph"><svg viewBox="0 0 24 24"><path d="m5 8 4 4-4 4M12 17h7"/><rect x="2.5" y="3.5" width="19" height="17" rx="2"/></svg></span>Debug and status</strong>
+          <p>See every input, the formula and each evaluation step in chat, so a wrong ride logic is found in seconds instead of by trial and error.</p></div></div>
+      </div>
+
+      <div class="about-highlight">
+        <h3><span class="glyph"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span>Fast to set up, easy to read</h3>
+        <p>Create a circuit, add inputs, write a formula, choose an output. After that it runs by itself and survives restarts. Give the buttons to your operators and keep the logic in files you can read.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="about">
+    <div class="about-intro">
+      <h2>Under the hood</h2>
+      <p>Every button is four entities working together. The geometry matches the reference <code>/summon block_display</code> command, centred on its block.</p>
+    </div>
+    <div class="anat">
+      <div class="stack" aria-hidden="true"><i class="s-hit"></i><i class="s-foot"></i><i class="s-cap"></i><i class="s-txt"></i></div>
+      <ol>
+        <li><strong>Outline</strong>: a netherite foot of 0.30 × 0.05 × 0.30 blocks.</li>
+        <li><strong>Button</strong>: 0.20 × 0.0743 × 0.20 blocks, <code>lime_concrete</code> when active and <code>red_concrete</code> when inactive.</li>
+        <li><strong>Label</strong>: a text display with the name and state, on the top side and turned with the button.</li>
+        <li><strong>Hitbox</strong>: a 0.35 × 0.35 interaction entity that receives the clicks.</li>
+      </ol>
+    </div>
+
+    <h3 class="sub">Shapes and orientation</h3>
+    <p><strong>Flat</strong> buttons lie on the floor with the text flat on top. <strong>Standing</strong> buttons are tilted upright, centred 0.3 blocks above the floor, and face the direction you choose with the text upright on that side.</p>
+    <p><span class="pill">N</span><span class="pill">NE</span><span class="pill">E</span><span class="pill">SE</span><span class="pill">S</span><span class="pill">SW</span><span class="pill">W</span><span class="pill">NW</span></p>
+
+    <h3 class="sub">Commands</h3>
+    <div class="scroll"><pre>/tcl create circuit &lt;path&gt;
+/tcl delete circuit &lt;path&gt;
+/tcl list circuits
+/tcl circuit &lt;path&gt; info | status | debug | reload
+/tcl circuit &lt;path&gt; input add &lt;channel&gt;
+/tcl circuit &lt;path&gt; input remove &lt;input&gt;
+/tcl circuit &lt;path&gt; formula &lt;formula&gt;
+/tcl circuit &lt;path&gt; output &lt;channel&gt;
+/tcl power get &lt;channel&gt;
+/tcl power set &lt;channel&gt; &lt;on|off|true|false|1|0&gt;</pre></div>
+    <p style="margin-top:14px">Circuits are YAML files in <code>plugins/TrainCartsLogic/</code>. Buttons live in <code>io.yml</code> and groups in <code>groups.yml</code>, and all entities are rebuilt from these files on startup.</p>
+
+    <h3 class="sub">Built on</h3>
+    <ul class="plain">
+      <li><strong>TrainCarts, BKCommonLib and TC-Coasters</strong> for the train and coaster side. Power channels are read and written through the TC-Coasters API.</li>
+      <li><strong>Paper 26.2</strong> on <strong>Java 25</strong>, with display and interaction entities for everything in the world.</li>
+      <li><strong>Lamp 4</strong> for annotation-based Brigadier commands.</li>
+      <li><strong>A recursive-descent formula parser</strong> with OR below AND below NOT, recording a trace step for every evaluation.</li>
+      <li><strong>A tick-based channel monitor</strong> that detects rising and falling edges and only notifies circuits that use the channel. Channels are reference-counted.</li>
+      <li><strong>Gradle with Shadow</strong> for builds and <code>run-paper</code> for a local test server.</li>
+    </ul>
+  </section>
+</main>
+
+<footer><div class="wrap">© Tyfcho — Deployed on GitHub Pages.</div></footer>
+
+<script>
+(function(){
+  var b1=document.getElementById('b1'),b2=document.getElementById('b2'),f=document.getElementById('f');
+  var cap=document.getElementById('outcap'),ov=document.getElementById('outv'),tr=document.getElementById('trace');
+  document.getElementById('dismiss').onclick=function(){document.getElementById('warn').hidden=true};
+  function tokens(s){return s.replace(/\(/g,' ( ').replace(/\)/g,' ) ').trim().split(/\s+/)}
+  function run(formula,inp,steps){
+    var t=tokens(formula),p=0;
+    function m(x){if(t[p]&&t[p].toUpperCase()===x){p++;return true}return false}
+    function or(){var r=and();while(m('OR')){var q=and(),pr=r;r=r||q;steps.push(pr+' OR '+q+' = '+r)}return r}
+    function and(){var r=not();while(m('AND')){var q=not(),pr=r;r=r&&q;steps.push(pr+' AND '+q+' = '+r)}return r}
+    function not(){if(m('NOT')){var v=not();steps.push('NOT '+v+' = '+!v);return !v}return prim()}
+    function prim(){if(m('(')){var r=or();m(')');return r}var k=t[p++];var v=!!inp[k];steps.push(k+' = '+v);return v}
+    return or();
+  }
+  function render(){
+    var on1=b1.getAttribute('aria-pressed')==='true',on2=b2.getAttribute('aria-pressed')==='true';
+    var steps=[],r=run(f.value,{i1:on1,i2:on2},steps);
+    tr.textContent=steps.map(function(s,i){return (i+1)+'. '+s}).join('\n')+'\nresult: '+r;
+    cap.className='cap'+(r?' on':'');ov.textContent=r?'ON':'OFF';
+  }
+  [b1,b2].forEach(function(b){b.onclick=function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');render()}});
+  f.onchange=render;render();
+})();
 </script>
 </body>
 </html>
