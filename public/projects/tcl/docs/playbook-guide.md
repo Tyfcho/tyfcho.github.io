@@ -231,82 +231,50 @@ The circuit must exist within the attraction's circuit storage. Every writable o
 
 The playbook remembers whether a circuit was already running before it took control. On cleanup, the original runtime state is restored. Avoid using the same output in multiple concurrently controlled circuits.
 
-## 7. Configure TrainCarts dispatch
+## 7. Block-based train dispatch (target design)
 
-The dispatcher only manages trains explicitly registered to an attraction. Each train needs:
+The intended dispatch model is based on live track-block occupancy, not TrainCarts destinations. The attraction defines named logical blocks (for example `Station`, `Block_1` and `Holding_Clear`) and the allowed connections between adjacent blocks. Each logical block maps to one or more physical rail coordinates.
 
-- A unique TrainCarts train name.
-- A passenger destination path node.
-- An empty/return destination path node.
-- A playbook readiness output channel.
+TCL derives occupancy automatically from the carts belonging to each registered train. It also tracks whether each train has passengers, whether it is moving, and whether its position is currently observed. Operators do not manually mark a block as occupied by a loaded or empty train.
 
-Register a train:
+### Example
 
-```text
-/tcl dispatch train add <factory> <train> <passenger-destination> <empty-destination> <ready-channel>
-```
-
-Example:
+A loaded train is waiting in `Block_1`. An empty train is stopped in `Station`. A separate configured connection leads from the station to an approved clear/holding block:
 
 ```text
-/tcl dispatch train add coaster Coaster_01 Station_A Station_B X_DispatchReady
+                           +--------------------+
+                           | Holding_Clear      |
+                           | FREE               |
+                           +---------^----------+
+                                     |
+                                     | clear connection
+                                     |
++--------------------+      +--------+-----------+
+| Block_1            | ---> | Station            |
+| Train_01           |      | Train_02           |
+| PASSENGERS: YES    |      | PASSENGERS: NO     |
++--------------------+      +--------------------+
 ```
 
-Other management commands:
+TCL first checks the playbook readiness and safety conditions. If the clear connection and `Holding_Clear` are confirmed free, the empty train can leave the station. When the station is observed free, the loaded train receives priority to enter. If the clear block is occupied or its state is unknown, the empty train stays put; TCL must not guess a direction.
 
-```text
-/tcl dispatch train list <factory>
-/tcl dispatch train remove <factory> <train>
-```
+### Rules
 
-The readiness channel must satisfy all of these requirements:
+- A logical block has an ID, role (`STATION`, `TRACK` or `HOLDING`), physical rail coordinates and explicitly configured outgoing connections.
+- A train may occupy multiple logical blocks at once; all remain blocked until its carts have cleared them.
+- Passenger presence is a live train property, not a manually configured block property.
+- `FREE` requires a fresh observation and no reservation. `OCCUPIED` and `UNKNOWN` both prevent another train entering.
+- A loaded train gets priority for a free station when playbook readiness is TRUE.
+- An empty train is cleared from the station only when a loaded train is waiting and a configured safe holding connection is available.
+- Empty trains are not moved just because they are empty.
+- Every movement checks/reserves the required connected blocks against live occupancy and other reservations.
+- The playbook remains responsible for restraint, gate, unload/load and other safety conditions. Dispatch cannot bypass it.
 
-1. It is a writable output channel.
-2. It is present in the active playbook's zero-state mapping.
-3. Its zero state is OFF.
-4. At least one playbook entry action explicitly turns it ON.
+The full target design and an illustrative configuration schema are in [Block-based dispatch and live track occupancy](playbooks.md#block-based-dispatch-and-live-track-occupancy).
 
-In the example above, step 0 resets `X_DispatchReady` to OFF and step 4 turns it ON only after the playbook's boarding and restraint procedure is complete. After a successful passenger dispatch, the dispatcher latches that train's readiness. It will not dispatch that train again until the channel has gone FALSE and is later enabled again.
+**Availability:** block-based dispatch is not implemented yet. The current dispatcher still uses the legacy TrainCarts passenger/empty destination registration. The target model is tracked in [issue #94](https://github.com/Tyfcho/TrainCartsLogic/issues/94); do not use the example diagram as current configuration instructions.
 
-Both destination names must resolve to TrainCarts path nodes. If a destination is missing or the complete route cannot be predicted and reserved, the train is not launched.
-
-### Station sign requirements
-
-Every dispatcher-managed station must be configured as a holding station that centers and waits for the train. Do not configure native auto-routing or a fallback launch direction that could dispatch the train independently of the playbook readiness output.
-
-The adapter only releases a confirmed, centered station-routing wait after the complete route has been validated and reserved. It does not clear generic wait or obstruction actions on the track.
-
-### What the dispatcher prioritizes
-
-In AUTO, the dispatcher considers current train position and passenger occupancy:
-
-1. Stopped passenger trains waiting at a centered station.
-2. Empty trains occupying the track that need to return or clear the route.
-3. Passenger trains already moving, for route/reservation maintenance (not a new launch).
-4. Empty trains at a station that can be repositioned safely.
-
-A moving train is not given a new launch action mid-route. HAND mode never invokes the automatic route planner or movement adapter.
-
-Train telemetry is exposed as read-only virtual channels, for example:
-
-```text
-TCL_TRAIN_COASTER_01_HAS_PASSENGERS
-TCL_TRAIN_COASTER_01_HAS_PLAYER_PASSENGERS
-TCL_TRAIN_COASTER_01_NEEDS_EMPTYING
-TCL_TRAIN_COASTER_01_OBSERVED
-TCL_TRAIN_COASTER_01_AT_STATION
-TCL_TRAIN_COASTER_01_MOVING
-```
-
-The train name is uppercased and non-alphanumeric characters are replaced with underscores. These sensors can be used in circuit formulas and playbook transitions; they cannot be used as writable outputs.
-
-## Panel visibility of playbook steps
-
-The planned panel integration lets an operator see the playbook's current progress without duplicating the automation. A playbook step can be bound to an existing panel slab; several steps can share one slab, and one playbook can use multiple slabs. The panel displays the configured step name and state, while the playbook remains authoritative for transitions and output actions.
-
-Panel-originated requests, if configured, are requests rather than direct output writes. They must be validated against the active step, AUTO/HAND state, claim override, output ownership and all existing safety conditions. A panel button must never force an unsafe transition or directly toggle an output owned by the playbook.
-
-This integration is not yet available in the current command set. Until it is implemented, use the playbook editor and existing panel channel slots separately; do not assume that a normal button/sensor/output slot is a playbook-step binding.
+## 8. Test and commission safely
 
 ## 8. Test and commission safely
 
