@@ -90,21 +90,23 @@ Passenger state is **not** a block setting. It is derived from the train current
 
 The following conceptual layout shows a station occupied by an empty train while a loaded train waits in the approach block. A separate clear/holding spur is configured for the empty station train:
 
-```text
-                           +--------------------+
-                           | Holding_Clear      |
-                           | FREE / safe to use |
-                           +---------^----------+
-                                     |
-                          configured | clear connection
-                                     |
-+--------------------+      +--------+-----------+
-| Block_1            | ---> | Station            |
-| Train_01           |      | Train_02           |
-| PASSENGERS: YES    |      | PASSENGERS: NO     |
-| waiting to enter   |      | currently blocking|
-+--------------------+      +--------------------+
-```
+<div class="block-dispatch-demo" role="img" aria-label="Animated block dispatch example. An empty train leaves the station for the holding block, then a loaded train moves from Block 1 into the station.">
+  <div class="block-demo-heading"><strong>Live block dispatch · example</strong><span class="block-demo-live"><i></i> SIMULATION</span></div>
+  <div class="block-demo-board">
+    <div class="block-demo-track block-demo-track-horizontal"></div>
+    <div class="block-demo-track block-demo-track-vertical"></div>
+    <div class="block-demo-track block-demo-track-curve"></div>
+    <div class="block-demo-block block-demo-holding"><b>Holding_Clear</b><span>HOLDING · SAFE</span><em>Free</em></div>
+    <div class="block-demo-block block-demo-approach"><b>Block_1</b><span>APPROACH</span><em>Train_01 · loaded</em></div>
+    <div class="block-demo-block block-demo-station"><b>Station</b><span>STATION</span><em>Train_02 · empty</em></div>
+    <div class="block-demo-train block-demo-empty"><span class="demo-wheels"></span><b>TRAIN 02</b><small>EMPTY</small></div>
+    <div class="block-demo-train block-demo-loaded"><span class="demo-wheels"></span><b>TRAIN 01</b><small>PASSENGERS</small></div>
+    <div class="block-demo-callout block-demo-callout-clear">1 · Empty train clears station</div>
+    <div class="block-demo-callout block-demo-callout-enter">2 · Loaded train enters station</div>
+  </div>
+  <div class="block-demo-footer"><span><i class="demo-dot demo-dot-empty"></i> Empty train</span><span><i class="demo-dot demo-dot-loaded"></i> Loaded train</span><span class="block-demo-cycle">Repeats automatically</span></div>
+  <p class="block-demo-note">Illustrative animation only. Real dispatch waits for playbook readiness and fresh, confirmed FREE block observations.</p>
+</div>
 
 The arrows represent explicitly configured adjacent connections, not TrainCarts destination nodes. In this example:
 
