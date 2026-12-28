@@ -56,7 +56,7 @@
   }
 
   function pageUrl(path) {
-    return "./" + path.split("/").map(encodeURIComponent).join("/") + "?v=20261228-2";
+    return "./" + path.split("/").map(encodeURIComponent).join("/") + "?v=20261228-3";
   }
 
   function resolveLink(href, currentPath) {
