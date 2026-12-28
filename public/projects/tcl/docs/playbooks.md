@@ -108,7 +108,7 @@ The following conceptual layout shows a station occupied by an empty train while
   <p class="block-demo-note">Illustrative animation only. Real dispatch waits for playbook readiness and fresh, confirmed FREE block observations.</p>
 </div>
 
-The arrows represent explicitly configured adjacent connections, not TrainCarts destination nodes. In this example:
+The moving trains show the order of the two dispatch decisions. The arrows/rails represent explicitly configured adjacent connections, not TrainCarts destination nodes. In this example:
 
 1. TCL observes `Train_02` in `Station` and confirms that it is empty.
 2. TCL observes `Train_01` in `Block_1` and confirms that it has passengers.
