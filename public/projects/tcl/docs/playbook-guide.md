@@ -276,8 +276,6 @@ The full target design and an illustrative configuration schema are in [Block-ba
 
 ## 8. Test and commission safely
 
-## 8. Test and commission safely
-
 Use this sequence when commissioning a new playbook:
 
 1. Keep the attraction out of service and switch it to HAND.
@@ -285,11 +283,11 @@ Use this sequence when commissioning a new playbook:
 3. Run `/tcl playbook io list <factory> <id>`; verify every action/circuit output has a zero state and every sensor is read-only.
 4. Verify the power and AUTO enable channels are distinct and are not written by any action or circuit.
 5. Verify the readiness channel is zero-state OFF and has an explicit ON action in the correct step.
-6. Verify all TrainCarts destination path nodes and station holding behaviour.
+6. For the target block model, verify every logical block's rail mapping, role, outgoing connection and movement direction; verify the station-clear holding block is explicitly configured.
 7. Test each sensor and circuit independently in HAND. Confirm that HAND formulas do not start the AUTO dispatcher.
 8. Test AUTO with no train movement first. Confirm the gate, step entry actions, transitions, abort and zero-state reset.
 9. Test timer transitions and use `skiptimer` only in a controlled development test.
-10. Test one train at a time, then route conflicts and multiple trains. Confirm that an occupied/unknown block is never treated as free.
+10. Test one train at a time, then block conflicts and multiple trains. Confirm that occupied and UNKNOWN blocks are never treated as free, including when one train spans multiple logical blocks.
 11. Test claim/unclaim and loss/restoration of either enable channel. Every restart must begin at step 1 after the gate is satisfied.
 12. Restart the server and verify the selected playbook, steps, actions, transitions and train registrations persist.
 
@@ -303,8 +301,8 @@ If a train becomes unobserved or a dispatch configuration is damaged/ambiguous, 
 | Playbook does not advance | Check the current step's transition order, exact channel names, sensor state and formula input mapping. |
 | An output action is rejected | Confirm it is writable and has a zero state. Check whether another attraction or circuit owns it. |
 | Circuit action cannot start | Confirm the circuit path exists and every circuit output is included in the playbook zero-state mapping. |
-| Passenger train does not depart | Check readiness channel OFF baseline/ON entry action, latch reset, station centering, both path nodes and route availability. |
-| Empty train does not return | Check its registration, empty destination, current rail observation and route conflicts. |
+| Passenger train does not depart | Check playbook readiness, live train observation, station occupancy, the configured incoming block connection and every block's FREE state. |
+| Empty train does not clear the station | Confirm a loaded train is waiting, the empty train is observed, a clear connection and approved holding block are configured, and the complete movement is free/reservable. |
 | Dispatcher is globally paused | Run `/tcl dispatch train list <factory>`; repair invalid/duplicate registrations or restore trustworthy train position telemetry. |
 | Editing is rejected | Switch the attraction to HAND and ensure no active AUTO run still owns outputs. |
 
