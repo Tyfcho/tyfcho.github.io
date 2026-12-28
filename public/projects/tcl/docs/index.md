@@ -2,61 +2,52 @@
 
 **TrainCartsLogic (TCL)** is a Minecraft server plugin for attraction and show-control systems. It connects physical controls, boolean logic, shared power channels, operator panels and automated attraction workflows.
 
-Use this page as the starting point. Follow the sections below from top to bottom; each topic links to its own focused guide.
+This documentation is organized as a guided reference. Start with installation, then follow the system areas in the order below.
 
-## Start here
+## 1. Getting started
 
-<div class="grid cards" markdown>
+Install TCL and configure the first attraction.
 
-- **Getting started**
+- [Installation and first steps](getting-started.md)
+- [Hosting the documentation](hosting.md)
 
-  Install TCL, learn the core concepts and configure your first system.
+## 2. Core logic
 
-  [Installation and first steps](getting-started.md)
+Understand the logic layer before connecting physical controls.
 
-- **Logic circuits**
+- [Power channels](power.md) — shared ON/OFF state used across the system.
+- [Logic circuits](circuits.md) — inputs, boolean formulas, conditions, delays and outputs.
 
-  Combine inputs with boolean formulas, conditions, delays and outputs.
+## 3. Controls and attractions
 
-  [Circuit guide](circuits.md)
+Connect the logic to the world and organize it around attractions.
 
-- **Power channels**
+- [Physical I/O](io.md) — world buttons, orientation, modes and groups.
+- [Factories](factories.md) — attraction and show configuration.
+- [Control panels](panels.md) — operator boards, slabs, slots and synchronization.
 
-  Understand shared ON/OFF state used by circuits, buttons and panels.
+## 4. Safe operation and automation
 
-  [Power guide](power.md)
+Configure operator access and the systems that manage attraction operation.
 
-- **Physical I/O**
+- [Attraction claims](claims.md) — Safe Zones and exclusive operator ownership.
+- [Input reset rules](resets.md) — automatic reset conditions for panel inputs.
+- [SCADA](scada.md) — monitoring and operational visibility.
+- [Automatic playbooks](playbooks.md) — sequential AUTO steps, actions, transitions and safe states.
+- [Playbook operator guide](playbook-guide.md) — operating and troubleshooting playbooks.
 
-  Configure world buttons, orientation, modes and groups.
+## 5. Reference
 
-  [I/O guide](io.md)
+Use these pages when you need exact technical details.
 
-- **Factories and panels**
+- [Permissions](permissions.md)
+- [Diagnostics](diagnostics.md)
+- [Data files](reference/data-files.md)
 
-  Organize attractions, shows, operator controls, slabs and slots.
+## 6. Architecture and testing
 
-  [Factories](factories.md) · [Control panels](panels.md)
-
-- **Claims and operation**
-
-  Configure Safe Zones and exclusive operator ownership.
-
-  [Claims guide](claims.md)
-
-- **Automatic playbooks**
-
-  Configure sequential AUTO operation, actions, transitions and safe states.
-
-  [Playbook guide](playbooks.md) · [Operator guide](playbook-guide.md)
-
-- **Reference and diagnostics**
-
-  Find permissions, diagnostics and the layout of saved data.
-
-  [Permissions](permissions.md) · [Diagnostics](diagnostics.md) · [Data files](reference/data-files.md)
-
-</div>
+- [Attraction and I/O storage](architecture/attraction-storage.md)
+- [Issue #71 MVP checklist](testing/issue-71-mvp-checklist.md)
 
 ## How TCL fits together
 
@@ -70,17 +61,6 @@ A typical attraction setup follows this sequence:
 6. **Add a playbook** when the attraction needs a managed sequence of automatic steps.
 
 You do not need to configure every subsystem at once. Start with a factory, a small circuit and one physical input, then expand the setup.
-
-## Documentation map
-
-| Area | What it covers |
-| --- | --- |
-| Getting started | Installation and first configuration |
-| Logic | Circuits, formulas, conditions and power channels |
-| Controls | Physical I/O, factories and panels |
-| Operations | Claims, reset rules, SCADA and playbooks |
-| Reference | Permissions, diagnostics and data files |
-| Architecture and testing | Internal storage design and implementation checklists |
 
 ## In-game help
 
