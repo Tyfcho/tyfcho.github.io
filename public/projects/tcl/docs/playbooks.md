@@ -66,45 +66,152 @@ For development testing, `/tcl playbook skiptimer <factory>` advances the active
 
 Channel SET actions write a channel declared by this factory's I/O group, panel (`BUTTON`/`OUTPUT` slot) or attached-circuit outputs once on step entry. PULSE actions write TRUE once on step entry, then restore that output's explicit zero state after the configured duration (50–60000 ms, rounded up to 50 ms server ticks). Leaving the step early, returning to step 0, losing AUTO enable, claiming the attraction or resetting the runtime cancels any active pulse and restores its zero state. A pulse is never restarted by the per-tick transition evaluation; re-entering the step starts a fresh pulse. Both SET and PULSE targets must be writable outputs declared by this factory and have a configured zero state. Circuit actions start or stop an existing circuit. Playbook-started circuits keep their normal formula engine and receive a narrowly scoped write grant for their configured outputs. Every such output must have a playbook zero state. Unrelated circuits and manual power commands cannot write those channels; two playbook-started circuits cannot concurrently own the same output. On abort or normal return to step 0, circuits controlled by the playbook are stopped before the zero state is applied. Their pre-AUTO runtime state is then restored: circuits that were already running before the playbook action remain running for HAND, while circuits that were initially stopped remain stopped. On an abort, this restoration happens only after AUTO has released its output ownership. During plugin shutdown, playbook cleanup is attempted again after circuit runtimes have had their own shutdown pass, so a transient circuit-monitor cleanup failure gets another chance to complete the safe-state handoff. Circuits that were not directly controlled by an entry action but write to AUTO-managed channels are also re-evaluated after ownership is released, so unchanged formulas can reassert their HAND outputs.
 
-## Dispatcher and track reservations
+## Block-based dispatch and live track occupancy
 
-Register each TrainCarts train to exactly one attraction and explicitly configure both path destinations:
+> **Target design — not implemented yet.** The current dispatcher still uses the legacy TrainCarts passenger/empty destination configuration described under [Current implementation status](#current-implementation-status). The block model below is the intended replacement tracked in [issue #94](https://github.com/Tyfcho/TrainCartsLogic/issues/94). Do not treat this example schema as accepted configuration syntax.
 
-- `/tcl dispatch train add <factory> <train> <passenger-destination> <empty-destination> <ready-channel>`
-- `/tcl dispatch train remove <factory> <train>`
-- `/tcl dispatch train list <factory>`
+The new dispatcher must not ask TrainCarts to navigate to a named destination or path node. Instead, the attraction describes its **local track topology** as named logical blocks and the allowed connections between them. TCL observes which train occupies each block and decides whether the next connected block can safely be entered.
 
-The two destination values must be TrainCarts path-node names. The manager assigns the passenger destination when a passenger train is ready to depart a holding station, and applies the empty destination when an empty train is stationary. It never rewrites an in-flight train's destination; an empty train already moving completes its current route to the next station before receiving its return destination. The ready channel must be an existing writable output in the active playbook's zero-state mapping with its safe value set to OFF and at least one channel entry action that turns it ON. A later playbook step explicitly turns it ON only after loading/restraint/gate procedures are complete; this prevents a stale TRUE value from launching a train immediately after AUTO starts. After a successful passenger dispatch, the dispatcher latches that train's readiness and will not launch it again until the playbook turns the channel OFF (for example by returning to step 0) and rearms it in a later step. A passenger train waiting at a station is not assigned its next passenger destination or launched until this channel is TRUE, so loading/restraint/gate procedures remain under playbook control. Passenger trains already moving keep their current destination and route. Empty trains can be returned without waiting for passenger readiness. Dispatcher-managed TrainCarts station signs must be configured as holding stations that center and wait for the train, with no native auto-routing or fallback launch direction; otherwise TrainCarts could launch a train independently of the playbook readiness gate. The adapter only clears a wait action at a confirmed station and never clears a generic wait/obstruction action on track. This gives an empty train occupying the track an explicit return station instead of guessing from its last location. If either destination is missing or its path cannot be completely expanded, the dispatcher does not launch the train. Train registration is saved in `factories/attractions/<AttractionId>/dispatch.yml` and is not inferred from train names.
+### Logical blocks
 
-The production TrainCarts adapter uses `TrackWalkingPoint` with TrainCarts' own predicted path, including station/switcher routing, to enumerate every rail block from the train's lead cart to the configured destination. It rejects unresolved routes, pathfinding-in-progress states, loops and paths exceeding the block safety bound. Before launch, the coordinator reserves the entire route against both other reservations and live occupancy. A stationary train is launched using TrainCarts' native member launch action in the first predicted route direction; an already-moving train keeps its native movement and its reservation. Existing non-wait movement actions are not overwritten. Only a centered TrainCarts station-routing wait action may be released to dispatch a train; generic wait and obstruction actions are left untouched.
+A logical block is a named, exclusive section of track. It can contain one or more physical rail coordinates. A train may span multiple logical blocks at once; every block touched by any cart in that train remains occupied.
 
-Only explicitly registered trains are considered. Registration is attraction-scoped. A malformed dispatch file (including a missing `trains` root, unexpected root/entry keys, or non-string route values) or duplicate train registration disables global dispatch until the ambiguity is repaired; the coordinator still checks AUTO output ownership before route planning or movement. The global dispatcher pauses all automatic routes if any registered or retiring train is unobserved or has no trustworthy current rail block; unknown position is never treated as an empty block. `/tcl dispatch train list <factory>` also reports the current global pause reason, including a damaged/duplicate registration or the name of a train whose rail position is unknown.
+Each block has:
 
-Train position/passenger sensors are observations only. A TRUE `TCL_TRAIN_<TRAIN>_AT_<WORLD>_<X>_<Y>_<Z>` sensor means a cart currently occupies that rail block; it does not reserve the block for a future movement.
+- A stable ID, such as `Station`, `Block_1` or `Holding_Clear`.
+- A role: `STATION`, `TRACK` or `HOLDING`.
+- One or more world-qualified rail coordinates that belong to it.
+- Zero or more explicitly configured outgoing connections to adjacent logical blocks.
+- Optional operational flags, such as whether it is an approved clear/holding location.
 
-The dispatcher reservation core is available through `TrainCartsLogic#getTrackReservationManager()`. TrainCarts telemetry publishes a complete observed-occupancy snapshot every server tick, using each cart's current rail block from TrainCarts' `RailTrackerMember` and its train name. Multiple observed trains on the same block are retained as a set; a collision/overlap therefore cannot be hidden by whichever train happened to be iterated last. When a train becomes temporarily unobserved (for example during a chunk unload or a failed telemetry read), its last-known occupied blocks remain occupied until a fresh complete observation replaces them. This intentionally prefers a blocked route over treating an unknown train position as free track. The manager keeps this occupancy separate from planned reservations: `isOccupied(block)` / `occupantsOf(block)` report live TrainCarts occupancy, while `isReserved(block)` / `ownerOf(block)` report dispatcher reservations. `occupantOf(block)` returns a name only when exactly one train occupies the block.
+Passenger state is **not** a block setting. It is derived from the train currently observed in that block. A block can therefore report which train is present and whether that train has passengers without an operator manually marking the block full or empty.
 
-It accepts a train identifier and an ordered collection of world-qualified rail-block coordinates. `reserve(train, route)` is atomic: if any requested block is reserved by another train **or currently occupied by another train**, it returns FALSE and preserves the train's previous reservation unchanged. A train may reserve the blocks it currently occupies itself. On success it replaces that train's reservation set, acquiring new blocks before releasing blocks no longer needed. Route order is retained for progress tracking. `releasePassedBlocks(train, currentBlock)` releases only blocks strictly before the train's observed current block; the current block and every block ahead remain reserved. If the current block is not found in the stored route, it releases nothing (fail closed). `release(train)` frees all planned reservations for that train. Both planned reservations and observed occupancy are in-memory and cleared during plugin shutdown.
+### Example track schema
 
-**Train population memory:** `TrainOccupancyTracker` keeps a per-train runtime record keyed by normalized TrainCarts train name: passenger presence, player-passenger presence, whether the train needs emptying, station classification, last observed rail block, last-seen tick and whether the train was observed in the latest snapshot. A train disappearing from the loaded TrainCarts group collection becomes unobserved but retains its last-known population; it is never silently treated as empty. Only a fresh explicit `hasPassenger() == false` observation clears `needsEmptying`. The corresponding virtual channels retain `HAS_PASSENGERS`, `HAS_PLAYER_PASSENGERS`, `NEEDS_EMPTYING`, `OBSERVED` and `AT_STATION`. Station classification is based on an actual TrainCarts station sign attached to one of the train's currently occupied rail pieces; a merely stopped train is not treated as being at a station. The coordinator reads this tracker rather than trusting transient passenger booleans supplied by a caller.
+The following conceptual layout shows a station occupied by an empty train while a loaded train waits in the approach block. A separate clear/holding spur is configured for the empty station train:
 
-**Dispatch arbitration core:** `TrainCartsLogic#getTrainDispatchCoordinator()` exposes the AUTO-only arbitration policy. It prioritizes stopped passenger trains at centered stations, then empty trains occupying the track (including routing them to their configured empty destination), then empty trains at stations. A passenger train that is still moving while overlapping a station sign is treated as route maintenance, not as a fresh station departure. Passenger trains already moving between stations are route-reserved at a maintenance priority above optional empty-train repositioning, but are never newly launched mid-track. It checks that the candidate's attraction currently owns AUTO outputs before doing any route lookup (HAND never invokes dispatch adapters), requires the complete ordered route to start at the train's current rail block, reserves the route before invoking the movement adapter, and rolls reservations back if movement cannot be started. Progress updates release only blocks proven to be behind the train. The coordinator deliberately accepts route-planner and movement adapters rather than guessing at TrainCarts track geometry.
+```text
+                           +--------------------+
+                           | Holding_Clear      |
+                           | FREE / safe to use |
+                           +---------^----------+
+                                     |
+                          configured | clear connection
+                                     |
++--------------------+      +--------+-----------+
+| Block_1            | ---> | Station            |
+| Train_01           |      | Train_02           |
+| PASSENGERS: YES    |      | PASSENGERS: NO     |
+| waiting to enter   |      | currently blocking|
++--------------------+      +--------------------+
+```
 
-**Operational constraint:** dispatcher-managed TrainCarts station signs must be configured as holding stations that center and wait, without native auto-routing or a fallback launch direction. The adapter only releases a confirmed station wait after the complete route has been reserved. Live occupancy remains separate from future-route reservations; every predicted route is checked against both before movement.
+The arrows represent explicitly configured adjacent connections, not TrainCarts destination nodes. In this example:
 
-### TrainCarts sensor channels
+1. TCL observes `Train_02` in `Station` and confirms that it is empty.
+2. TCL observes `Train_01` in `Block_1` and confirms that it has passengers.
+3. The playbook's readiness and safety conditions must permit dispatch.
+4. TCL checks that `Holding_Clear` and the connection to it are configured, observed and free/reservable.
+5. Only then may `Train_02` clear the station into `Holding_Clear`.
+6. Once the station is observed free, `Train_01` receives priority to enter it, provided the station connection and all required blocks are clear and the playbook is ready.
 
-TrainCarts telemetry is exposed as read-only virtual power channels, so the same inputs can be used in circuit formulas and playbook transitions while AUTO orchestration remains separate from HAND logic. The channel snapshot refreshes every server tick.
+If the clear spur is occupied, unknown or not configured, TCL must not guess another direction. Dispatch remains blocked and reports the reason.
 
-For a train named `Coaster A`, examples are:
+### Illustrative configuration shape
 
-- `TCL_TRAIN_COASTER_A_HAS_PASSENGERS`
-- `TCL_TRAIN_COASTER_A_HAS_PLAYER_PASSENGERS`
-- `TCL_TRAIN_COASTER_A_MOVING`
-- `TCL_TRAIN_COASTER_A_IN_WORLD_<WORLD>`
-- `TCL_TRAIN_COASTER_A_AT_<WORLD>_<X>_<Y>_<Z>` (one channel for each rail block occupied by a cart)
+This is a design example to communicate the data model. It is **not** a working YAML file or a currently supported command:
 
-Train names and world names are uppercased and non-alphanumeric characters are replaced with underscores. These channels are read-only: they cannot be assigned to physical USER_INPUT buttons, zero-state outputs or playbook channel actions.
+```yaml
+dispatch:
+  blocks:
+    Station:
+      role: STATION
+      rail:
+        - world: coaster
+          x: 120
+          y: 64
+          z: -30
+
+    Block_1:
+      role: TRACK
+      rail:
+        - world: coaster
+          x: 121
+          y: 64
+          z: -30
+
+    Holding_Clear:
+      role: HOLDING
+      clear-position: true
+      rail:
+        - world: coaster
+          x: 120
+          y: 64
+          z: -29
+
+  connections:
+    - from: Block_1
+      to: Station
+      movement: <TrainCarts movement direction>
+
+    - from: Station
+      to: Holding_Clear
+      movement: <TrainCarts movement direction>
+```
+
+The final editor/configuration must validate that physical rail coordinates are not assigned to conflicting logical blocks, connections point to existing blocks, and movement directions are unambiguous. The exact YAML keys and command syntax will be decided during implementation.
+
+### Live occupancy model
+
+For every complete TrainCarts observation, TCL derives:
+
+- The set of logical blocks touched by each train's carts.
+- The set of trains currently occupying each logical block.
+- Passenger and player-passenger state for each train.
+- Whether each train is moving, stopped, observed or temporarily unknown.
+- Any active dispatch reservation on a block or connection.
+
+A block should expose one of three states:
+
+| State | Meaning | Dispatch interpretation |
+|---|---|---|
+| `FREE` | Fresh observation confirms no train occupies it and it is not reserved | May be considered |
+| `OCCUPIED` | One or more trains occupy it, or it is reserved | Cannot be entered by another train |
+| `UNKNOWN` | Observation is missing, stale or incomplete | Treat as blocked |
+
+A train spanning two logical blocks occupies both. If two trains appear in one block, preserve both occupants and flag the overlap; never hide one by overwriting the first observation. A missing train observation must not silently turn its last-known blocks into FREE.
+
+### Dispatch priority and station clearance
+
+The playbook remains responsible for safety conditions, gate/restraint checks and the readiness signal. The block dispatcher only arbitrates movement that is allowed by those conditions.
+
+1. **Loaded train waiting for the station:** give it priority when the station and its configured approach connection are free and the playbook readiness signal is TRUE.
+2. **Empty train blocking the station:** if a loaded train is waiting elsewhere, move the empty station train only through an explicitly configured clear connection to an approved free holding block.
+3. **Station occupied by a loaded train:** do not move it as a clearance action. The playbook controls unloading, boarding and the next readiness cycle.
+4. **No loaded train waiting:** do not move an empty train merely because it is empty.
+5. **Unknown occupancy or ambiguous topology:** pause the affected movement. Never infer that an unobserved block is clear.
+
+A movement must reserve/check the destination block and every block required by the configured connection before TrainCarts receives a launch instruction. Reservations must be atomic against live occupancy and other train reservations. The dispatcher must never remove generic wait or obstruction actions; it may release only a known, centered station hold or an explicitly approved dispatch hold.
+
+After a train enters the next block, TCL observes the new occupancy and evaluates the next movement again. This makes movement incremental and occupancy-driven rather than a one-time destination assignment.
+
+### Operator visibility
+
+The intended status view should show, per logical block:
+
+- Block ID and role.
+- `FREE`, `OCCUPIED` or `UNKNOWN`.
+- Occupying train names and each train's passenger state.
+- Active reservation owner.
+- Current dispatch decision and a plain-language reason, such as `station occupied by empty train`, `clear block occupied`, `passenger train waiting` or `playbook not ready`.
+
+A release countdown is valid only when a concrete timer or timed hold determines it. When dispatch is waiting on a sensor, block occupancy or an unknown train position, show the waiting condition instead of inventing an ETA.
+
+## Current implementation status
+
+The current branch still contains the legacy destination-based dispatcher. Its train registration accepts passenger and empty-return TrainCarts path-node names, and the adapter uses TrainCarts route prediction and track reservations. That implementation does not yet provide the logical block topology, per-block occupancy view or station-clear movement described above.
+
+Issue [#94](https://github.com/Tyfcho/TrainCartsLogic/issues/94) tracks the replacement design as a subissue of #75. The existing dispatch implementation and its tests must not be described as proof that block-based dispatch is already available.
 
 ## I/O ownership and zero state
 
