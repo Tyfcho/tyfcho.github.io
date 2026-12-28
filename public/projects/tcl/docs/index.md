@@ -9,7 +9,6 @@ This documentation is organized as a guided reference. Start with installation, 
 Install TCL and configure the first attraction.
 
 - [Installation and first steps](getting-started.md)
-- [Hosting the documentation](hosting.md)
 
 ## 2. Core logic
 
