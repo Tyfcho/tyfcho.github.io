@@ -3,7 +3,6 @@
 
   const pages = [
     {group:"Overview",title:"Home",path:"index.md"},
-    {group:"Overview",title:"Hosting the docs",path:"hosting.md"},
     {group:"Getting started",title:"Installation and first steps",path:"getting-started.md"},
     {group:"Logic",title:"Power channels",path:"power.md"},
     {group:"Logic",title:"Circuits",path:"circuits.md"},
