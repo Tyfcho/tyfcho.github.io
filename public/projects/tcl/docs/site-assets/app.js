@@ -19,7 +19,6 @@
     {group:"Reference",title:"Diagnostics",path:"diagnostics.md"},
     {group:"Reference",title:"Data files",path:"reference/data-files.md"},
     {group:"Architecture",title:"Attraction and I/O storage",path:"architecture/attraction-storage.md"},
-    {group:"Testing",title:"Issue #71 MVP checklist",path:"testing/issue-71-mvp-checklist.md"}
   ];
 
   const byPath = new Map(pages.map(page => [page.path,page]));
