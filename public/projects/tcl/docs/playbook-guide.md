@@ -84,9 +84,28 @@ Useful management commands:
 - `list` shows the playbooks belonging to the attraction.
 - `select` chooses the active playbook for that attraction.
 - `show` prints its configured steps, actions and transitions.
-- `editor` opens the inventory-based overview and step inspector.
+- `editor` opens the inventory-based flow overview and step editor.
 
-The editor is an overview/inspector; command-based configuration remains available for precise changes.
+### Create a step in the editor
+
+Open the editor and click **Add step**. The editor asks two questions in chat:
+
+1. Enter a positive, unused step number (for example `6`).
+2. Enter the step name (for example `Train dispatch`).
+
+The step is saved immediately and the editor reopens. Type `cancel` to abandon the prompt. Step 0 is reserved and cannot be created as an operational step.
+
+### Add actions and transitions visually
+
+Inside a step, click **Add action / transition** and choose the operation type:
+
+- **Channel action:** select writable factory outputs and set each output TRUE or FALSE. Read-only sensors cannot be used as outputs.
+- **Channel transition:** select input channels, choose the required TRUE/FALSE state for each, choose whether **ALL (AND)** or **ANY (OR)** conditions must match, and select the target step.
+- **Circuit action:** select an attached circuit. Left-click starts it; right-click stops it.
+- **Timer transition:** select a delay preset and its target step.
+
+The editor saves the selected operation directly to the playbook. It displays the resulting action/transition in the step inspector. The command workflow remains available for exact formula expressions and scripted administration.
+
 
 ## 4. Build a simple operating sequence
 
