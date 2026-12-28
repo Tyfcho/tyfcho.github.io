@@ -100,12 +100,12 @@ The step is saved immediately and the editor reopens. Type `cancel` to abandon t
 Inside a step, click **Add action / transition** and choose the operation type:
 
 - **Channel action:** select writable factory outputs and set each output TRUE or FALSE. Read-only sensors cannot be used as outputs.
+- **Pulse action:** switch the channel action from SET to PULSE, select one or more writable outputs and choose a duration (100–5000 ms in the editor). Each output is set TRUE once on step entry and automatically returns to its configured zero state. A pulse is also cancelled when the step is left early or the playbook is reset. A pulse output must have an explicit zero state before it can be saved.
 - **Channel transition:** select input channels, choose the required TRUE/FALSE state for each, choose whether **ALL (AND)** or **ANY (OR)** conditions must match, and select the target step.
 - **Circuit action:** select an attached circuit. Left-click starts it; right-click stops it.
 - **Timer transition:** select a delay preset and its target step.
 
 The editor saves the selected operation directly to the playbook. It displays the resulting action/transition in the step inspector. The command workflow remains available for exact formula expressions and scripted administration.
-
 
 ## 4. Build a simple operating sequence
 
@@ -137,7 +137,10 @@ Add the entry actions:
 /tcl playbook action channel coaster main 3 X_Gates off
 /tcl playbook action channel coaster main 3 X_Restraints off
 
-/tcl playbook action channel coaster main 4 X_DispatchReady on
+/tcl playbook action pulse coaster main 4 X_DispatchReady 250
+```
+
+The pulse command accepts 50–60000 milliseconds. Internally, durations are rounded up to server ticks (50 ms).
 ```
 
 Configure the transitions:
