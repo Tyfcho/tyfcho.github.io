@@ -154,6 +154,6 @@ button,input{font:inherit}
 @media(prefers-reduced-motion:reduce){
  .block-demo-empty,.block-demo-loaded,.block-demo-callout{animation:none}
  .block-demo-empty{left:calc(50% - 52px);top:20%}
- .block-demo-loaded{left:calc(84% - 52px);top:73%}
+ .block-demo-loaded{left:calc(50% - 52px);top:73%}
  .block-demo-callout{display:none}
 }
