@@ -1,83 +1,77 @@
-# TrainCartsLogic
+# TrainCartsLogic documentation
 
-**TrainCartsLogic (TCL)** is a Minecraft server plugin for attraction and show-control systems. It connects physical controls, boolean logic, shared power channels, operator panels and automated attraction workflows.
+TrainCartsLogic (TCL) connects attraction controls, logic circuits, physical I/O and operator panels. It can also run configured attraction sequences through playbooks.
 
-This documentation is organized as a guided reference. Start with installation, then follow the system areas in the order below.
+Use this documentation in the order below if you are setting up TCL for the first time. If you already have a working server, jump directly to the system you need.
 
-## 1. Getting started
+## Start here
 
-Install TCL and configure the first attraction.
+1. [Install TCL and learn the core concepts](getting-started.md).
+2. [Understand power channels](power.md).
+3. [Create logic circuits](circuits.md).
+4. [Connect physical buttons and sensors](io.md).
+5. [Organize resources into a factory](factories.md).
+6. [Build the operator panel](panels.md).
 
-- [Installation and first steps](getting-started.md)
+You do not need to configure every feature. A small setup with one factory, one input and one circuit is a good way to learn the basics.
 
-## 2. Core logic
+## Documentation by subject
 
-Understand the logic layer before connecting physical controls.
+### Logic
 
-- [Power channels](power.md) — shared ON/OFF state used across the system.
-- [Logic circuits](circuits.md) — inputs, boolean formulas, conditions, delays and outputs.
+- [Power channels](power.md) — shared ON/OFF values used by buttons, panels and circuits.
+- [Logic circuits](circuits.md) — formulas, inputs, outputs, conditions and delays.
 
-## 3. Controls and attractions
+### World controls and panels
 
-Connect the logic to the world and organize it around attractions.
+- [Physical I/O](io.md) — create and position buttons and sensors, and organize them into groups.
+- [Factories](factories.md) — create and manage attractions and shows.
+- [Control panels](panels.md) — configure panel layouts, slabs, slots and synchronization.
 
-- [Physical I/O](io.md) — world buttons, orientation, modes and groups.
-- [Factories](factories.md) — attraction and show configuration.
-- [Control panels](panels.md) — operator boards, slabs, slots and synchronization.
+### Operation and automation
 
-## 4. Safe operation and automation
+- [Attraction claims](claims.md) — operator ownership and HAND operation.
+- [Input reset rules](resets.md) — reset panel inputs when configured conditions occur.
+- [SCADA](scada.md) — operational monitoring.
+- [Automatic playbooks](playbooks.md) — configure sequential AUTO operation.
+- [Playbook operator guide](playbook-guide.md) — commission, operate and troubleshoot playbooks.
 
-Configure operator access and the systems that manage attraction operation.
+### Reference
 
-- [Attraction claims](claims.md) — Safe Zones and exclusive operator ownership.
-- [Input reset rules](resets.md) — automatic reset conditions for panel inputs.
-- [SCADA](scada.md) — monitoring and operational visibility.
-- [Automatic playbooks](playbooks.md) — sequential AUTO steps, actions, transitions and safe states.
-- [Playbook operator guide](playbook-guide.md) — operating and troubleshooting playbooks.
+- [Permissions](permissions.md) — which server permissions control TCL commands.
+- [Diagnostics](diagnostics.md) — health checks and end-to-end tests.
+- [Data files](reference/data-files.md) — where TCL stores its configuration.
+- [Storage architecture](architecture/attraction-storage.md) — advanced details about resource ownership and migration.
 
-## 5. Reference
+## How the parts fit together
 
-Use these pages when you need exact technical details.
+A typical attraction uses this flow:
 
-- [Permissions](permissions.md)
-- [Diagnostics](diagnostics.md)
-- [Data files](reference/data-files.md)
+1. **Factory:** creates the attraction or show that owns its panel and related configuration.
+2. **I/O:** defines the physical buttons and sensors in the world.
+3. **Channels:** provide shared TRUE/FALSE states for those controls and circuits.
+4. **Circuits:** evaluate inputs and formulas, then update output channels.
+5. **Panel:** gives operators a visible interface to the configured controls and sensors.
+6. **Claims and playbooks:** add operator ownership and optional automatic operation.
 
-## 6. Architecture and testing
+A panel slot is a display/control for a channel; it is not a separate copy of the channel's state.
 
-- [Attraction and I/O storage](architecture/attraction-storage.md)
-- [Issue #71 MVP checklist](testing/issue-71-mvp-checklist.md)
+## In-game command help
 
-## How TCL fits together
-
-A typical attraction setup follows this sequence:
-
-1. **Create a factory** to represent an attraction or show.
-2. **Configure its I/O** by creating channels and assigning physical buttons.
-3. **Build circuits** that evaluate inputs and drive output channels.
-4. **Create a control panel** so operators can monitor sensors and use permitted controls.
-5. **Configure claims** to ensure only the active operator can control the attraction.
-6. **Add a playbook** when the attraction needs a managed sequence of automatic steps.
-
-You do not need to configure every subsystem at once. Start with a factory, a small circuit and one physical input, then expand the setup.
-
-## In-game help
-
-Use the built-in command reference while playing:
+Use these commands on the server:
 
 ```
 /tcl help
-/tcl help <page>
+/tcl help <topic>
 ```
 
-Available topics include circuits, power, I/O, panels, factories, claims, playbooks, resets, SCADA, testing and permissions. Use TAB completion to discover available command paths and arguments.
+Use TAB completion to discover valid command paths and arguments. Most configuration commands require the `tcl.admin` permission.
 
 ## Project links
 
-- [GitHub repository](https://github.com/Tyfcho/TrainCartsLogic)
-- [Open issues](https://github.com/Tyfcho/TrainCartsLogic/issues)
-- [Report a bug or request a feature](https://github.com/Tyfcho/TrainCartsLogic/issues/new/choose)
+- [Source code and releases](https://github.com/Tyfcho/TrainCartsLogic)
+- [Open issues and feature requests](https://github.com/Tyfcho/TrainCartsLogic/issues)
 
 ## Compatibility
 
-The current project documentation targets Java 25 and Paper 26.2. Check the release notes and repository before updating a production server.
+The current documentation targets Java 25 and Paper 26.2. Check the release notes for the exact requirements of the plugin version you install.
